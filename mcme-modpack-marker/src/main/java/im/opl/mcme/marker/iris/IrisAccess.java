@@ -2,6 +2,8 @@ package im.opl.mcme.marker.iris;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import com.mojang.renderpearl.api.textures.GpuTextureView;
+import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fc;
 
@@ -69,7 +71,11 @@ final class IrisAccess {
 			if (!(Boolean) dhRendering.invoke(null)) return 0;
 			Object compat = pipeline.getClass().getMethod("getDHCompat").invoke(pipeline);
 			if (compat == null) return 0;
-			return (Integer) compat.getClass().getMethod("getDepthTex").invoke(compat);
+			// Iris 1.12: the depth Iris binds as dhDepthTex, a view of a GL texture
+			Object internal = compat.getClass().getMethod("getInstance").invoke(compat);
+			if (internal == null) return 0;
+			Object view = internal.getClass().getMethod("getDepthTexture", boolean.class).invoke(internal, false);
+			return view instanceof GpuTextureView v && v.texture() instanceof FrameBufferAttachment gl ? gl.glId() : 0;
 		} catch (ReflectiveOperationException | ClassCastException e) {
 			return 0;
 		}

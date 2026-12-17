@@ -33,7 +33,8 @@ public final class Hooks {
 		new Hook("iris", "lava in shader packs' LODs", IRIS + "compat.dh.IrisDhProgram", "<init>"),
 		new Hook("iris", "the eye over shader packs", IRIS + "pipeline.IrisRenderingPipeline", "finalizeLevelRendering", "getDHCompat"),
 		new Hook("iris", "the eye over shader packs", IRIS + "uniforms.CapturedRenderingState", "INSTANCE", "getGbufferProjection", "getGbufferModelView"),
-		new Hook("iris", "the eye over shader packs", IRIS + "compat.dh.DHCompat", "hasRenderingEnabled", "getProjection", "getDepthTex"),
+		new Hook("iris", "the eye over shader packs", IRIS + "compat.dh.DHCompat", "hasRenderingEnabled", "getProjection", "getInstance"),
+		new Hook("iris", "the eye over shader packs", IRIS + "compat.dh.DHCompatInternal", "getDepthTexture"),
 
 		new Hook("sodium", "Special Model Loader models with Sodium", SODIUM + "client.render.model.QuadViewImpl", "load", "isGeometryInvalid"),
 

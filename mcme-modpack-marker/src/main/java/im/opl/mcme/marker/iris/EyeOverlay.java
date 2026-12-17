@@ -1,7 +1,7 @@
 package im.opl.mcme.marker.iris;
 
+import com.mojang.renderpearl.backend.opengl.FrameBufferAttachment;
 import com.mojang.renderpearl.backend.opengl.GlStateManager;
-import com.mojang.renderpearl.backend.opengl.GlTexture;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import im.opl.mcme.marker.MCMEModpackMarker;
 import im.opl.mcme.marker.McmeConfig;
@@ -90,8 +90,8 @@ public final class EyeOverlay {
 			"mcmeLodProjectionInverse", "mcmeModelViewInverse", "mcmeEyeCentre", "mcmeTime", "mcmeFar", "mcmeViewSize"}) {
 			UNIFORMS.put(name, GL20.glGetUniformLocation(program, name));
 		}
-		if (vertexArray == 0) vertexArray = GlStateManager._glGenVertexArrays();
-		if (framebuffer == 0) framebuffer = GlStateManager.glGenFramebuffers();
+		if (vertexArray == 0) vertexArray = GL30.glGenVertexArrays();
+		if (framebuffer == 0) framebuffer = GL30.glGenFramebuffers();
 		MCMEModpackMarker.LOGGER.info("MCME draws the fire eye over the shader pack");
 	}
 
@@ -113,27 +113,34 @@ public final class EyeOverlay {
 		Matrix4fc projection = IrisAccess.projection(), modelView = IrisAccess.modelView();
 		if (projection == null || modelView == null) return;
 		RenderTarget target = minecraft.gameRenderer.mainRenderTarget();
-		if (!(target.getColorTexture() instanceof GlTexture color) || !(target.getDepthTexture() instanceof GlTexture depth)) return;
+		GlStateManager gl = GlState.get();
+		if (gl == null) return;
+		if (!(target.getColorTexture() instanceof FrameBufferAttachment color) || !(target.getDepthTexture() instanceof FrameBufferAttachment depth)) return;
 		int lodDepth = IrisAccess.dhDepthTexture(pipeline);
 		Matrix4f lodProjection = lodDepth > 0 ? IrisAccess.dhProjection() : null;
 		boolean lod = lodProjection != null;
 		Vec3 camera = minecraft.gameRenderer.mainCamera().position();
 
 		int previousFramebuffer = GL11.glGetInteger(GL30.GL_FRAMEBUFFER_BINDING);
-		GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
+		gl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, framebuffer);
 		if (framebufferColor != color.glId()) {
-			GlStateManager._glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, color.glId(), 0);
+			GL30.glFramebufferTexture2D(GL30.GL_FRAMEBUFFER, GL30.GL_COLOR_ATTACHMENT0, GL11.GL_TEXTURE_2D, color.glId(), 0);
 			framebufferColor = color.glId();
 		}
-		GlStateManager._viewport(0, 0, target.width, target.height);
-		GlStateManager._disableDepthTest();
-		GlStateManager._depthMask(false);
-		GlStateManager._disableCull();
-		GlStateManager._disableScissorTest();
-		GlStateManager._enableBlend(0);
-		GlStateManager._blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
-		GlStateManager._blendEquationSeparate(GL14.GL_FUNC_ADD, GL14.GL_FUNC_ADD);
-		GlStateManager._glUseProgram(program);
+		// what the state cache doesn't track goes back as it was
+		int[] previousViewport = new int[4];
+		GL11.glGetIntegerv(GL11.GL_VIEWPORT, previousViewport);
+		int previousProgram = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+		int previousVertexArray = GL11.glGetInteger(GL30.GL_VERTEX_ARRAY_BINDING);
+		GL11.glViewport(0, 0, target.width, target.height);
+		gl._disableDepthTest();
+		gl._depthMask(false);
+		gl._disableCull();
+		gl._disableScissorTest();
+		gl._enableBlend(0);
+		gl._blendFuncSeparate(GL11.GL_ONE, GL11.GL_ONE_MINUS_SRC_ALPHA, GL11.GL_ZERO, GL11.GL_ONE);
+		gl._blendEquationSeparate(GL14.GL_FUNC_ADD, GL14.GL_FUNC_ADD);
+		GL20.glUseProgram(program);
 
 		GL20.glUniform1i(UNIFORMS.get("mcmeSceneDepth"), 0);
 		GL20.glUniform1i(UNIFORMS.get("mcmeLodDepth"), 1);
@@ -146,18 +153,19 @@ public final class EyeOverlay {
 		GL20.glUniform1f(UNIFORMS.get("mcmeFar"), minecraft.options.getEffectiveRenderDistance() * 16.0f);
 		GL20.glUniform2f(UNIFORMS.get("mcmeViewSize"), target.width, target.height);
 
-		GlStateManager._activeTexture(GL13.GL_TEXTURE1);
-		GlStateManager._bindTexture(lod ? lodDepth : depth.glId());
-		GlStateManager._activeTexture(GL13.GL_TEXTURE0);
-		GlStateManager._bindTexture(depth.glId());
-		GlStateManager._glBindVertexArray(vertexArray);
-		GlStateManager._drawArrays(GL11.GL_TRIANGLES, 0, 3);
+		gl._activeTexture(GL13.GL_TEXTURE1);
+		gl._bindTexture(lod ? lodDepth : depth.glId());
+		gl._activeTexture(GL13.GL_TEXTURE0);
+		gl._bindTexture(depth.glId());
+		GL30.glBindVertexArray(vertexArray);
+		GL11.glDrawArrays(GL11.GL_TRIANGLES, 0, 3);
 
-		GlStateManager._glBindVertexArray(0);
-		GlStateManager._glUseProgram(0);
-		GlStateManager._disableBlend(0);
-		GlStateManager._depthMask(true);
-		GlStateManager._glBindFramebuffer(GL30.GL_FRAMEBUFFER, previousFramebuffer);
+		GL30.glBindVertexArray(previousVertexArray);
+		GL20.glUseProgram(previousProgram);
+		GL11.glViewport(previousViewport[0], previousViewport[1], previousViewport[2], previousViewport[3]);
+		gl._disableBlend(0);
+		gl._depthMask(true);
+		gl._glBindFramebuffer(GL30.GL_FRAMEBUFFER, previousFramebuffer);
 	}
 
 	private static void matrix(String name, Matrix4f matrix) {

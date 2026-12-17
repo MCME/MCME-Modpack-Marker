@@ -75,8 +75,8 @@ public final class SettingsScreen extends Screen {
 	}
 
 	@Override
-	public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-		super.extractRenderState(graphics, mouseX, mouseY, delta);
+	public void extractRenderState(GuiGraphicsExtractor graphics) {
+		super.extractRenderState(graphics);
 		graphics.centeredText(font, title, width / 2, 15, 0xFFFFFFFF);
 		graphics.centeredText(font, Component.literal("Shader changes apply when shaders reload, or after a restart"), width / 2, 27, 0xFFA0A0A0);
 	}

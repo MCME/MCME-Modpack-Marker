@@ -71,7 +71,8 @@ final class IrisAccess {
 			if (!(Boolean) dhRendering.invoke(null)) return 0;
 			Object compat = pipeline.getClass().getMethod("getDHCompat").invoke(pipeline);
 			if (compat == null) return 0;
-			// Iris 1.12: the depth Iris binds as dhDepthTex, a view of a GL texture
+			// Iris 1.12: the depth Iris binds as dhDepthTex, a view of a GL texture. Not a
+			// hook: DHCompatInternal only loads with Distant Horizons installed
 			Object internal = compat.getClass().getMethod("getInstance").invoke(compat);
 			if (internal == null) return 0;
 			Object view = internal.getClass().getMethod("getDepthTexture", boolean.class).invoke(internal, false);

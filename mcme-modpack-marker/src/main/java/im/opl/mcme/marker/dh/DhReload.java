@@ -148,7 +148,13 @@ public final class DhReload {
 		field(blockWrapper, "rendererIgnoredBlocks").set(null, null);
 		field(blockWrapper, "rendererIgnoredCaveBlocks").set(null, null);
 		Class.forName(WRAPPERS + "block.ClientBlockStateTextureCache").getMethod("clearCache").invoke(null);
-		Class<?> tiles = Class.forName("com.seibel.distanthorizons.core.dataObjects.render.textures.BlockTextureRegistry");
+		// the block textures' tiles: BlockRenderRegistry from DH 3.4 (26.4), BlockTextureRegistry before
+		Class<?> tiles;
+		try {
+			tiles = Class.forName("com.seibel.distanthorizons.core.dataObjects.render.textures.BlockRenderRegistry");
+		} catch (ClassNotFoundException e) {
+			tiles = Class.forName("com.seibel.distanthorizons.core.dataObjects.render.textures.BlockTextureRegistry");
+		}
 		tiles.getMethod("clear").invoke(tiles.getField("INSTANCE").get(null));
 
 		Class<?> wrapper = Class.forName(WRAPPERS + "block.BlockStateWrapper");

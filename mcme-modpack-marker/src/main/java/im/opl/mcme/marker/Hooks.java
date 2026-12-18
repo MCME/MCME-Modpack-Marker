@@ -30,10 +30,10 @@ public final class Hooks {
 		new Hook("iris", "edited shader packs", IRIS + "Iris", "loadShaderpack", "loadExternalShaderpack"),
 		new Hook("iris", "edited shader packs", IRIS + "shaderpack.ShaderPack", "<init>"),
 		new Hook("iris", "fluids in any shader pack", IRIS + "pipeline.programs.ShaderCreator", "create", "createShadow"),
-		new Hook("iris", "lava in shader packs' LODs", IRIS + "compat.dh.IrisLodRenderProgram", "createProgram"),
+		new Hook("iris", "lava in shader packs' LODs", IRIS + "compat.dh.IrisDhProgram", "<init>"),
 		new Hook("iris", "the eye over shader packs", IRIS + "pipeline.IrisRenderingPipeline", "finalizeLevelRendering", "getDHCompat"),
 		new Hook("iris", "the eye over shader packs", IRIS + "uniforms.CapturedRenderingState", "INSTANCE", "getGbufferProjection", "getGbufferModelView"),
-		new Hook("iris", "the eye over shader packs", IRIS + "compat.dh.DHCompat", "hasRenderingEnabled", "getProjection", "getDepthTex"),
+		new Hook("iris", "the eye over shader packs", IRIS + "compat.dh.DHCompat", "hasRenderingEnabled", "getProjection", "getInstance"),
 
 		new Hook("sodium", "Special Model Loader models with Sodium", SODIUM + "client.render.model.QuadViewImpl", "load", "isGeometryInvalid"),
 
@@ -68,7 +68,7 @@ public final class Hooks {
 		new Hook("distanthorizons", "LODs after a pack switch", DH + "common.wrappers.world.ClientLevelWrapper",
 			"LEVEL_WRAPPER_REF_BY_CLIENT_LEVEL", "clearBlockColorCache"),
 		new Hook("distanthorizons", "LODs after a pack switch", DH + "common.wrappers.block.ClientBlockStateTextureCache", "clearCache"),
-		new Hook("distanthorizons", "LODs after a pack switch", DH + "core.dataObjects.render.textures.BlockTextureRegistry", "INSTANCE", "clear"),
+		new Hook("distanthorizons", "LODs after a pack switch", DH + "core.dataObjects.render.textures.BlockRenderRegistry", "INSTANCE", "clear"),
 		new Hook("distanthorizons", "LODs after a pack switch", DH + "api.interfaces.render.IDhApiRenderProxy", "clearRenderDataCache"));
 
 	private static List<String> missing = List.of();

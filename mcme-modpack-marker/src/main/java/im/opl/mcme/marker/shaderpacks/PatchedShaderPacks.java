@@ -128,9 +128,12 @@ public final class PatchedShaderPacks {
 		return new Recipe(lines.isEmpty() ? "?" : lines.get(0), true, lava);
 	}
 
-	// the resource packs' minecraft:shaders/include/name, or null
+	// the resource packs' minecraft:shaders/include/name, or null - also before
+	// the game has loaded them, when Iris loads its pack at startup: it loads
+	// it again once they are
 	private static String include(String name) {
 		try {
+			if (Minecraft.getInstance().getResourceManager() == null) return null;
 			Optional<Resource> resource = Minecraft.getInstance().getResourceManager()
 				.getResource(Identifier.fromNamespaceAndPath(Identifier.DEFAULT_NAMESPACE, "shaders/include/" + name));
 			if (resource.isEmpty()) return null;

@@ -214,7 +214,9 @@ public final class IrisTerrain {
 				what += ", tar";
 			}
 			String code = rename(library.toString(), library + resource("/mcme/iris/terrain_fluids.glsl"));
-			return new Fluids(defines + code, what);
+			// with its preprocessor already run: Iris 1.12 drops the directives
+			// in what it's given (GlslDefines)
+			return new Fluids(GlslDefines.resolve(defines + code), what);
 		}
 
 		// the includes' texts added to library, if the resource packs have them all

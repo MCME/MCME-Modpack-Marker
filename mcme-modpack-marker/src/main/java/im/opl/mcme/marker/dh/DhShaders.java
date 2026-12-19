@@ -115,6 +115,7 @@ public final class DhShaders {
 	public static String include(String file) {
 		try {
 			Identifier id = Identifier.fromNamespaceAndPath(Identifier.DEFAULT_NAMESPACE, "shaders/include/" + file);
+			if (Minecraft.getInstance().getResourceManager() == null) return null;   // not loaded yet
 			Optional<Resource> resource = Minecraft.getInstance().getResourceManager().getResource(id);
 			if (resource.isEmpty()) return null;
 			Set<Identifier> seen = new HashSet<>();
